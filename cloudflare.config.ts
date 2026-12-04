@@ -38,9 +38,9 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
 
-      // Created automatically on the first deploy. Once it exists, switch to
-      // bindings.d1({ id: "…" }) so later deploys match the remote config exactly.
-      DB: bindings.d1({ name: "red-theory-db" }),
+      // Bound by ID: "red-theory-db" was created by the first deploy, and a
+      // name-only binding makes later deploys abort on config drift.
+      DB: bindings.d1({ id: "514a740b-c9bb-4bce-89cc-80fcd80d9123" }),
       // Optional: enable R2 on the account and uncomment for larger uploads.
       // FILES: bindings.r2({ name: "redtheory-files" }),
       EMAIL: bindings.sendEmail(),
