@@ -49,7 +49,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/redtheory-mark.svg" alt="" width={44} height={37} className="h-9 w-11 object-contain" />
           <span>
-            <span className="block font-display text-lg uppercase tracking-[0.3em]">{t("Red Theory")}</span>
+            <span className="block whitespace-nowrap font-display text-lg uppercase tracking-[0.2em]">{t("Red Theory")}</span>
             <span className="block font-mono text-[0.55rem] uppercase tracking-[0.3em] text-ivory-muted">{t("Control room")}</span>
           </span>
         </Link>

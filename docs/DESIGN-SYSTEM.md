@@ -57,5 +57,5 @@ identical for everyone and there is no flash.
   parchment base, and hover states go deeper rather than lighter.
 - Gold fills use `bg-gold-sheen` / `bg-gold-fill` with `text-on-gold`, never
   `text-night`, so buttons keep their contrast in both themes.
-- The crest is swapped for a re-toned asset (`redtheory-mark-light.webp`).
+- The RT mark is a vector (`public/brand/redtheory-mark.svg`) in bronze, which reads on both themes.
 - The opening animation always stays dark.

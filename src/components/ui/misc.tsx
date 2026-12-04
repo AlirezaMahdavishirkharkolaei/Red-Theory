@@ -71,7 +71,7 @@ function SealRing({ className = "" }: { className?: string }) {
 }
 
 /**
- * The firm's seal: a slowly orbiting text ring with the Red Theory crest in
+ * The firm's seal: a slowly orbiting text ring with the Red Theory RT mark in
  * the centre. `bare` renders only the ring (for layouts that place the
  * crest themselves).
  */
