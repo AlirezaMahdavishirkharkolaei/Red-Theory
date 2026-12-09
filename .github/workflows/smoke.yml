@@ -7,7 +7,7 @@ on:
     inputs:
       url:
         description: Site origin
-        default: https://red-theory.lawyer-alirezamahdavi.workers.dev
+        default: https://redtheorync.com
 
 jobs:
   smoke:

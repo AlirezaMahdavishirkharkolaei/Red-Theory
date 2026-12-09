@@ -47,7 +47,7 @@ export default defineConfig({
 
       // First-run defaults (overridable in Admin → Settings).
       // Public origin, used in e-mail links and metadata. Change it when a custom domain is added.
-      SITE_URL: bindings.text("https://red-theory.lawyer-alirezamahdavi.workers.dev"),
+      SITE_URL: bindings.text("https://redtheorync.com"),
       MAIL_FROM: bindings.text("no-reply@redtheory.law"),
       AI_PROVIDER: bindings.text("gemini"),
       AI_MODEL: bindings.text("gemini-3.8-flash"),
