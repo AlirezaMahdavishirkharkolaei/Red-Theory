@@ -6,10 +6,12 @@ import { INTRO_KEY as KEY } from "@/lib/boot-scripts";
 const DURATION = 3400; // ms until the curtains finish opening
 
 /**
- * Opening sequence shown once per browser session: a gold glow, the
- * crest resolving out of blur with a shimmer, the seal ring drawing
- * itself, the name letter by letter, then two curtains parting to reveal
- * the page. Click / Esc skips it; reduced-motion users never see it.
+ * Opening sequence shown once per browser session: a warm glow, the RT
+ * mark resolving from soft focus with a light sweep, the seal rings
+ * turning into place, the name letter by letter, then two curtains
+ * parting to reveal the page. Click / Esc skips it; reduced-motion users
+ * never see it. Every animation is transform/opacity only (see globals.css)
+ * so it stays smooth while the page loads underneath.
  *
  * The markup is server-rendered so it covers the first paint. The inline
  * script in the layout (introBootScript) marks <html data-intro="seen">
@@ -61,19 +63,29 @@ export function Intro({ tagline }: { tagline: string }) {
         <span className="intro-line intro-line-start" />
         <span className="intro-line intro-line-end" />
         <div className="intro-crest-wrap">
-          <svg className="intro-ring" viewBox="0 0 200 200">
-            <defs>
-              <linearGradient id="intro-gold" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#f6e7c1" />
-                <stop offset="50%" stopColor="#c9a96a" />
-                <stop offset="100%" stopColor="#8a6d3b" />
-              </linearGradient>
-            </defs>
-            <circle className="intro-ring-outer" cx="100" cy="100" r="97" fill="none" stroke="url(#intro-gold)" strokeWidth="0.7" pathLength="1" />
-            <circle className="intro-ring-inner" cx="100" cy="100" r="90" fill="none" stroke="url(#intro-gold)" strokeWidth="0.4" strokeDasharray="0.6 3.2" />
-          </svg>
+          {/* Static rings in their own layers; CSS only fades, scales and turns them. */}
+          <div className="intro-ring intro-ring-outer">
+            <svg viewBox="0 0 200 200" aria-hidden>
+              <defs>
+                <linearGradient id="intro-gold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#f6e7c1" />
+                  <stop offset="50%" stopColor="#c9a96a" />
+                  <stop offset="100%" stopColor="#8a6d3b" stopOpacity="0.2" />
+                </linearGradient>
+              </defs>
+              <circle cx="100" cy="100" r="97" fill="none" stroke="url(#intro-gold)" strokeWidth="0.7" />
+            </svg>
+          </div>
+          <div className="intro-ring intro-ring-inner">
+            <svg viewBox="0 0 200 200" aria-hidden>
+              <circle cx="100" cy="100" r="90" fill="none" stroke="#c9a96a" strokeWidth="0.4" strokeDasharray="0.6 3.2" />
+            </svg>
+          </div>
+          <span className="intro-mark-halo" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="intro-crest" src="/brand/redtheory-mark.svg" alt="" width={256} height={216} fetchPriority="high" />
+          <img className="intro-mark intro-mark-soft" src="/brand/redtheory-mark.svg" alt="" width={256} height={216} fetchPriority="high" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="intro-mark intro-mark-sharp" src="/brand/redtheory-mark.svg" alt="" width={256} height={216} fetchPriority="high" />
           <span className="intro-sheen" />
         </div>
         <p className="intro-name" dir="ltr">
