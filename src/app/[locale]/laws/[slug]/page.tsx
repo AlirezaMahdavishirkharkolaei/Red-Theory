@@ -72,7 +72,7 @@ export default async function LawPage({ params }: { params: Params }) {
           <div className="my-10 hairline" />
           {body ? (
             <>
-              <Notice tone={reviewed ? "success" : "gold"}>{reviewed ? d.laws.reviewedNotice : d.laws.aiNotice}</Notice>
+              {reviewed && <Notice tone="success">{d.laws.reviewedNotice}</Notice>}
               <Reveal>
                 <div className="prose-luxe mt-10" dangerouslySetInnerHTML={{ __html: renderMarkdown(body) }} />
               </Reveal>

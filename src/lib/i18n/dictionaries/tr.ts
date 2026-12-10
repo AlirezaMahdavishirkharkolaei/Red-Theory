@@ -124,7 +124,6 @@ const tr: Dictionary = {
       employment: "İş hukuku",
       family: "Aile ve miras",
     },
-    aiNotice: "Bu açıklama yapay zekâ tarafından oluşturulmuştur ve henüz bir avukat tarafından incelenmemiştir. Genel bilgi niteliğindedir, hukuki tavsiye değildir.",
     reviewedNotice: "Red Theory hukuk ekibi tarafından incelenmiştir. Genel bilgi niteliğindedir, hukuki tavsiye değildir.",
     pending: "Bu yasanın sade açıklaması hazırlanıyor. Lütfen kısa süre sonra tekrar bakın ya da asistanımıza sorun.",
     reference: "Referans",

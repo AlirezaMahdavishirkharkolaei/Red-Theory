@@ -48,7 +48,7 @@ const TEAM: Team[] = [
     },
     specialties: ["contract", "international_trade", "international_tax"],
     languages: ["Persian", "English", "Turkish"],
-    education: ["LL.M. in International Law — Cyprus International University"],
+    education: [],
     referralLead: true,
     sort: 20,
   },
