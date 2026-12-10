@@ -4,14 +4,14 @@ import { classifyTopics } from "@/lib/topics";
 
 const team = [
   { slug: "digdem-koc", specialties: ["real_estate", "company_formation", "litigation"], isReferralLead: false, isActive: true, sortOrder: 10 },
-  { slug: "alireza-mahdavi", specialties: ["international_trade", "international_tax"], isReferralLead: true, isActive: true, sortOrder: 20 },
+  { slug: "alireza-mahdavi", specialties: ["contract", "international_trade", "international_tax"], isReferralLead: true, isActive: true, sortOrder: 20 },
   { slug: "nadia-arslan", specialties: ["immigration"], isReferralLead: true, isActive: true, sortOrder: 30 },
   { slug: "hidden", specialties: ["family"], isReferralLead: true, isActive: false, sortOrder: 5 },
 ];
 
 describe("routeToMember", () => {
-  it("sends international trade and tax matters to the referral lead", () => {
-    for (const topic of ["international_trade", "international_tax"] as const) {
+  it("sends contract, international trade and tax matters to the referral lead", () => {
+    for (const topic of ["contract", "international_trade", "international_tax"] as const) {
       expect(routeToMember([topic], team)?.slug).toBe("alireza-mahdavi");
     }
   });

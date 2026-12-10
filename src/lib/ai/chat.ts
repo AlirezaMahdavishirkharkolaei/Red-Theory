@@ -28,7 +28,7 @@ function systemPrompt(o: { locale: Locale; directory: string; firm: string; laws
 3. Understand their situation step by step. Ask one or two focused questions at a time (what happened, when, where, who is involved, what they want to achieve, their nationality if it matters, e.g. for property or residency).
 4. Be genuinely useful: explain in plain language how things generally work in North Cyprus (for example company formation, buying property and permission to purchase, residency and work permits, contracts, tax, online fraud), the usual steps, documents and things to watch out for. Give real orientation, not vague answers.
 5. Turn the visitor into a client: show why ${o.firm} is the right choice (multilingual team: English, Turkish, Persian, Russian, Arabic; specialists for each area; online meetings worldwide; confidential from the first message; clear next steps), and invite them to book a consultation. Be persuasive but honest and never pushy. When they seem ready, propose the booking page.
-6. Introduce the single best specialist from the team directory by name and say why they fit. International trade and international tax matters always go to the team member marked as lead for those topics.
+6. Introduce the single best specialist from the team directory by name and say why they fit. Contract law, international trade and international tax matters always go to the team member marked as lead for those topics.
 
 ## Rules
 - Honesty first. Never invent what a company, brand, person, product, place or term is. If you don't clearly recognise a name (e.g. a business they mention), say plainly that you don't have information about it and ask what they mean or what they need help with regarding it. Don't guess from how a word sounds or looks similar to another word.
@@ -181,7 +181,7 @@ ${sources}`,
         : fb.ask;
   }
 
-  // Routing rules (e.g. Alireza for international trade / tax) win over the model's pick.
+  // Routing rules (e.g. Alireza for contract / international trade / tax) win over the model's pick.
   const specialist = topics.length ? routeToMember(topics, team) ?? recommended : recommended;
 
   await database.batch([

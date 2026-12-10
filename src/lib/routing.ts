@@ -12,7 +12,7 @@ export interface Routable {
 /**
  * Picks the team member a visitor should be referred to.
  * Rule order: (1) a referral lead covering the first matching topic —
- * this is how international trade and international tax matters
+ * this is how contract, international trade and international tax matters
  * reach Alireza; (2) any member covering a topic, best coverage first;
  * (3) the first active member (the managing partner by sort order).
  */
