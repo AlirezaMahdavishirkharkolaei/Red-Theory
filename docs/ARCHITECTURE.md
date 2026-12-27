@@ -5,7 +5,7 @@
 ```
 Browser ──► Cloudflare Worker (worker/index.ts)
               ├─ fetch      → vinext (Next.js 16 App Router, RSC, server actions)
-              ├─ scheduled  → cron: monthly report (0 6 1 * *), daily AI drafting (0 7 * * *)
+              ├─ scheduled  → cron: monthly report (0 6 1 * *), hourly gazette check + daily AI drafting at 07:00 UTC (0 5-17 * * *)
               └─ email      → inbound outreach replies (Email Routing)
             Bindings: DB (D1) · FILES (R2) · EMAIL (send_email) · IMAGES · secrets
 ```
@@ -47,7 +47,7 @@ src/
 
 ## Data model (D1)
 
-`users` (roles: client · lawyer · admin · author) · `sessions` · `user_tokens` · `team_members` · `bookings` · `cases` · `case_events` · `documents` · `articles` · `laws` · `chat_sessions` · `chat_messages` · `prospects` · `outreach_messages` · `suppressions` · `reports` · `settings` · `content_overrides` · `audit_log` · `rate_limits`.
+`users` (roles: client · lawyer · admin · author) · `sessions` · `user_tokens` · `team_members` · `bookings` · `cases` · `case_events` · `documents` · `articles` · `laws` · `chat_sessions` · `chat_messages` · `prospects` · `outreach_messages` · `suppressions` · `reports` · `gazette_issues` · `settings` · `content_overrides` · `audit_log` · `rate_limits`.
 
 Per-locale text (team positions and bios, law titles and explanations) is stored as JSON keyed by locale.
 
@@ -58,6 +58,8 @@ Per-locale text (team positions and bios, law titles and explanations) is stored
 **AI referral.** `lib/ai/chat.ts` sends the conversation and the team directory to the provider and asks for JSON `{reply, topics, recommend}`. The specialist is then chosen deterministically by `routeToMember()`: a *referral lead* who covers the topic wins (this is how contract, trade, international tax and cybercrime matters reach Alireza), then the best specialty match, then the managing partner. Without an API key, a multilingual keyword classifier produces the same structure.
 
 **Laws.** `generateLawExplanation()` asks for a fixed section structure and forbids invented figures. The result is stored as `review[locale] = "ai"`. Missing languages are filled on first visit (in the background via `after()`), by the daily cron, or from the admin.
+
+**Resmî Gazete.** `runGazette()` finds new issues on basimevi.gov.ct.tr (links on the home page, then direct checks of `/Portals/6/{year}/{no}.pdf`), has Gemini read each PDF and stores the result in `gazette_issues`. Issues with new or changed legislation are e-mailed with a link to the PDF page; bills alone do not trigger an e-mail. Unsent mail is retried for 14 days. The platform owner is alerted when an issue fails five times or the site is unreachable for 24 hours. The first run starts at the latest issue.
 
 **Outreach.** Staff add prospects by hand or by CSV. The daily cron or an admin action drafts e-mails up to the daily cap. Staff edit, approve and send. Each e-mail carries a signed unsubscribe link and RFC 8058 one-click headers, and suppressed addresses are never contacted again. Replies come in through the Worker's `email()` handler or are pasted by staff, and an AI answer draft is created. On the 1st of each month, `buildAndSendMonthlyReport()` aggregates last month's activity and adds an AI-written summary.
 

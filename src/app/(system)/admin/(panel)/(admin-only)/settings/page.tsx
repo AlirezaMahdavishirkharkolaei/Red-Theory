@@ -27,6 +27,7 @@ export default async function Settings() {
             <Field label={t("Managing partner e-mail")} htmlFor="boss_email" hint={t("Receives every meeting request with Approve / Reject buttons.")}><Input id="boss_email" name="boss_email" defaultValue={s.boss_email} /></Field>
             <Field label={t("Your e-mail (platform owner)")} htmlFor="owner_email" hint={t("Receives the monthly outreach report.")}><Input id="owner_email" name="owner_email" defaultValue={s.owner_email} /></Field>
             <Field label={t("Extra report recipients")} htmlFor="report_recipients" hint={t("Comma separated.")}><Input id="report_recipients" name="report_recipients" defaultValue={s.report_recipients} /></Field>
+            <Field label={t("Gazette alert recipients")} htmlFor="gazette_recipients" hint={t("Comma separated. Leave empty for the managing partner and the platform owner.")}><Input id="gazette_recipients" name="gazette_recipients" defaultValue={s.gazette_recipients} /></Field>
             <Field label={t("Outreach reply-to address")} htmlFor="outreach_reply_to" hint={t("Where prospects' replies go (route it to this Worker to log them automatically).")}><Input id="outreach_reply_to" name="outreach_reply_to" defaultValue={s.outreach_reply_to} /></Field>
             <Field label={t("Office phone")} htmlFor="office_phone"><Input id="office_phone" name="office_phone" defaultValue={s.office_phone} /></Field>
             <Field label={t("Office address")} htmlFor="office_address"><Input id="office_address" name="office_address" defaultValue={s.office_address} /></Field>
@@ -70,6 +71,7 @@ export default async function Settings() {
             <Checkbox name="laws_autogenerate" defaultChecked={s.laws_autogenerate !== "0"} label={t("Auto-generate missing law explanations")} />
             <Checkbox name="articles_open" defaultChecked={s.articles_open !== "0"} label={t("Accept new article submissions")} />
             <Checkbox name="outreach_autodraft" defaultChecked={s.outreach_autodraft !== "0"} label={t("Daily AI outreach drafting")} />
+            <Checkbox name="gazette_enabled" defaultChecked={s.gazette_enabled !== "0"} label={t("Watch the Official Gazette and e-mail legal changes")} />
             <Checkbox name="web_search_enabled" defaultChecked={s.web_search_enabled !== "0"} label={t("Let the AI assistant search the web (needs TAVILY_API_KEY)")} />
           </div>
           <div className="mt-6 max-w-xs"><Field label={t("Max outreach e-mails per day")} htmlFor="outreach_daily_limit"><Input id="outreach_daily_limit" name="outreach_daily_limit" type="number" min={1} max={100} defaultValue={s.outreach_daily_limit} /></Field></div>

@@ -32,6 +32,7 @@ import { addCaseEvent, createCase, updateCase, CASE_STATUSES } from "@/lib/data/
 import { reviewArticle, updateArticleContent, type ArticleStatus } from "@/lib/data/articles";
 import { generateLawExplanation, generateMissingLaws, getLaw, saveLawLocale } from "@/lib/data/laws";
 import { addProspect, approveAndSend, createDraft, dailyAutodraft, discardDraft, parseProspectCsv, recordInbound, INTERESTS } from "@/lib/data/outreach";
+import { retryIssue, runGazette } from "@/lib/data/gazette";
 import { buildAndSendMonthlyReport } from "@/lib/data/reports";
 import { generate, generateDetailed, AiUnavailable } from "@/lib/ai/provider";
 import { TOPIC_KEYS } from "@/lib/topics";
@@ -477,6 +478,21 @@ export async function sendReportNow(): Promise<AdminState> {
   return done("/admin/outreach", r.sentTo.length ? `Report for ${r.period} sent to ${r.sentTo.join(", ")}.` : `Report for ${r.period} saved — add recipients in Settings to e-mail it.`);
 }
 
+export async function checkGazetteNow(): Promise<AdminState> {
+  const actor = await guard(["admin", "lawyer"]);
+  const r = await runGazette(1);
+  await audit(actor.email, "gazette.checked", "gazette", undefined, r);
+  refresh("/admin/gazette");
+  if (r.error) return { error: `The gazette site could not be reached: ${r.error}` };
+  return { ok: true, message: `${r.added} new issue(s) found, ${r.read} read, ${r.sent} e-mail(s) sent.` };
+}
+
+export async function retryGazette(form: FormData) {
+  await guard(["admin", "lawyer"]);
+  await retryIssue(str(form, "id", 80));
+  refresh("/admin/gazette");
+}
+
 // ── Content & settings ────────────────────────────────────────────────
 
 export async function saveContent(_: AdminState, form: FormData): Promise<AdminState> {
@@ -499,11 +515,11 @@ export async function saveContent(_: AdminState, form: FormData): Promise<AdminS
 }
 
 const SETTING_KEYS = [
-  "firm_name", "boss_email", "owner_email", "report_recipients", "outreach_reply_to", "office_phone", "office_address", "office_email", "office_map_url", "mail_from", "meeting_link",
+  "firm_name", "boss_email", "owner_email", "report_recipients", "outreach_reply_to", "office_phone", "office_address", "office_email", "office_map_url", "gazette_recipients", "mail_from", "meeting_link",
   "booking_days", "booking_start", "booking_end", "booking_slot_minutes", "booking_timezone", "booking_horizon_days",
   "ai_provider", "ai_model", "outreach_daily_limit", "announcement",
 ];
-const TOGGLES = ["chatbot_enabled", "laws_autogenerate", "articles_open", "outreach_autodraft", "web_search_enabled"];
+const TOGGLES = ["chatbot_enabled", "laws_autogenerate", "articles_open", "outreach_autodraft", "web_search_enabled", "gazette_enabled"];
 
 export async function saveSettings(_: AdminState, form: FormData): Promise<AdminState> {
   const actor = await guard();
