@@ -30,6 +30,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
     { href: "/admin/users", label: t("Users") },
     { href: "/admin/articles", label: t("Articles"), badge: counts?.articles },
     { href: "/admin/laws", label: t("Cyprus laws") },
+    { href: "/admin/gazette", label: t("Official Gazette") },
     ...(admin
       ? [
           { href: "/admin/outreach", label: t("AI outreach"), badge: counts?.drafts },

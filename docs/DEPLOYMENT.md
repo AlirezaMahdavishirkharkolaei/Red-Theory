@@ -63,11 +63,11 @@ npm run deploy
 | Schedule (UTC) | Job |
 |---|---|
 | `0 6 1 * *` | Monthly outreach report to the partners |
-| `0 7 * * *` | Reminders for meetings in the next ~30 h; AI outreach drafts for approval; missing law explanations |
+| `0 5-17 * * *` | Hourly Resmî Gazete check. At 07:00 UTC, instead: reminders for meetings in the next ~30 h; AI outreach drafts for approval; missing law explanations |
 
 To test locally while `npm run dev` is running:
 
 ```bash
 curl -X POST "http://localhost:3001/cdn-cgi/local/explorer/api/local/scheduled?worker=red-theory" \
-  -H 'content-type: application/json' -d '{"cron":"0 7 * * *"}'
+  -H 'content-type: application/json' -d '{"cron":"0 5-17 * * *"}'
 ```

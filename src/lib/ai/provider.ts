@@ -204,6 +204,79 @@ export async function generate(options: GenerateOptions): Promise<string> {
   return (await generateDetailed(options)).text;
 }
 
+const GEMINI_API = "https://generativelanguage.googleapis.com";
+
+/**
+ * Has Gemini read a whole PDF (scans included) and answer in JSON. The file
+ * goes through the Files API, so it is never base64-encoded in the Worker.
+ * Always uses Gemini, whichever provider the chat is set to.
+ */
+export async function readPdf(pdf: ArrayBuffer, system: string, prompt: string): Promise<string> {
+  const key = optional(KEY_NAMES.gemini);
+  if (!key) throw new AiUnavailable("GEMINI_API_KEY is needed to read PDFs");
+  const auth = { "x-goog-api-key": key };
+  const start = await fetch(`${GEMINI_API}/upload/v1beta/files`, {
+    method: "POST",
+    signal: AbortSignal.timeout(30_000),
+    headers: {
+      ...auth,
+      "content-type": "application/json",
+      "x-goog-upload-protocol": "resumable",
+      "x-goog-upload-command": "start",
+      "x-goog-upload-header-content-length": String(pdf.byteLength),
+      "x-goog-upload-header-content-type": "application/pdf",
+    },
+    body: JSON.stringify({ file: { display_name: "gazette" } }),
+  });
+  const uploadUrl = start.headers.get("x-goog-upload-url");
+  if (!start.ok || !uploadUrl) throw new Error(`gemini upload ${start.status}: ${(await start.text()).slice(0, 300)}`);
+  await start.body?.cancel();
+  const uploaded = await fetch(uploadUrl, {
+    method: "POST",
+    signal: AbortSignal.timeout(120_000),
+    headers: { "x-goog-upload-offset": "0", "x-goog-upload-command": "upload, finalize" },
+    body: pdf,
+  });
+  if (!uploaded.ok) throw new Error(`gemini upload ${uploaded.status}: ${(await uploaded.text()).slice(0, 300)}`);
+  let { file } = (await uploaded.json()) as { file: { name: string; uri: string; state?: string } };
+  try {
+    for (let i = 0; file.state === "PROCESSING" && i < 10; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const poll = await fetch(`${GEMINI_API}/v1beta/${file.name}`, { headers: auth, signal: AbortSignal.timeout(15_000) });
+      if (poll.ok) file = (await poll.json()) as typeof file;
+    }
+    if (file.state && file.state !== "ACTIVE") throw new Error(`gemini could not process the PDF (${file.state})`);
+    const config = await aiConfig();
+    const models = [...new Set([...(config.provider === "gemini" && config.model ? [config.model] : []), ...GEMINI_FALLBACKS])];
+    const errors: string[] = [];
+    for (const model of models) {
+      try {
+        const res = await fetch(`${GEMINI_API}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+          method: "POST",
+          signal: AbortSignal.timeout(180_000),
+          headers: { ...auth, "content-type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ role: "user", parts: [{ fileData: { mimeType: "application/pdf", fileUri: file.uri } }, { text: prompt }] }],
+            generationConfig: { temperature: 0.1, maxOutputTokens: 32768, responseMimeType: "application/json" },
+          }),
+        });
+        if (!res.ok) throw new Error(`${res.status}: ${(await res.text()).slice(0, 200)}`);
+        const data = (await res.json()) as { candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
+        const candidate = data.candidates?.[0];
+        // A cut-off answer could hide a change, so it counts as a failure.
+        if (candidate?.finishReason !== "STOP") throw new Error(`stopped early (${candidate?.finishReason ?? "empty"})`);
+        return candidate.content?.parts?.filter((p) => !p.thought).map((p) => p.text ?? "").join("") ?? "";
+      } catch (error) {
+        errors.push(`${model} ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+    throw new Error(`No Gemini model could read the PDF: ${errors.join(" | ")}`);
+  } finally {
+    await fetch(`${GEMINI_API}/v1beta/${file.name}`, { method: "DELETE", headers: auth, signal: AbortSignal.timeout(10_000) }).catch(() => {});
+  }
+}
+
 /** Generates and parses a JSON object. Tolerates code fences around it. */
 export async function generateJson<T>(options: Omit<GenerateOptions, "json">): Promise<T> {
   const raw = await generate({ ...options, json: true });

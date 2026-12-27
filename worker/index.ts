@@ -4,7 +4,7 @@
  * - fetch:     every HTTP request is handled by vinext (the Next.js app).
  * - scheduled: cron triggers declared in cloudflare.config.ts.
  *     "0 6 1 * *" → monthly outreach report to the partners
- *     "0 7 * * *" → meeting reminders, AI outreach drafts for approval,
+ *     "0 5-17 * * *" → hourly Resmî Gazete check; at 07:00 UTC, meeting reminders, AI outreach drafts for approval,
  *                   and missing Cyprus-law explanations
  * - email:     inbound replies from prospects (enable Email Routing for the
  *              outreach reply address and point it at this Worker).
@@ -15,6 +15,7 @@ import { buildAndSendMonthlyReport } from "../src/lib/data/reports";
 import { dailyAutodraft, recordInbound } from "../src/lib/data/outreach";
 import { generateMissingLaws } from "../src/lib/data/laws";
 import { sendReminders } from "../src/lib/data/bookings";
+import { runGazette } from "../src/lib/data/gazette";
 import { getSetting } from "../src/lib/settings";
 
 export default {
@@ -24,6 +25,14 @@ export default {
     if (controller.cron === "0 6 1 * *") {
       ctx.waitUntil(
         buildAndSendMonthlyReport(new Date(controller.scheduledTime)).then((r) => console.log("monthly report", r)),
+      );
+      return;
+    }
+    if (new Date(controller.scheduledTime).getUTCHours() !== 7) {
+      ctx.waitUntil(
+        (async () => {
+          if ((await getSetting("gazette_enabled", "1")) === "1") console.log("gazette", await runGazette());
+        })(),
       );
       return;
     }

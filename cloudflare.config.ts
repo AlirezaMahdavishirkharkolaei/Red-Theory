@@ -29,8 +29,10 @@ export default defineConfig({
     triggers: [
       // 06:00 UTC on the 1st of every month — monthly outreach report.
       triggers.scheduled({ schedule: "0 6 1 * *" }),
-      // 07:00 UTC daily — AI drafts outreach emails / replies for review.
-      triggers.scheduled({ schedule: "0 7 * * *" }),
+      // Hourly 05:00–17:00 UTC — Resmî Gazete check. The 07:00 run does the
+      // daily job instead (one trigger for both: the free plan allows five
+      // per account).
+      triggers.scheduled({ schedule: "0 5-17 * * *" }),
     ],
     observability: { enabled: true },
     env: {

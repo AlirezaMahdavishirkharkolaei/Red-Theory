@@ -324,6 +324,25 @@ export const ADMIN_TR: Record<string, string> = {
   "Send test": "Test gönder",
   "Sending…": "Gönderiliyor…",
 
+  // Official Gazette
+  "Official Gazette": "Resmî Gazete",
+  "Gazette alert recipients": "Resmî Gazete bildirimi alıcıları",
+  "Comma separated. Leave empty for the managing partner and the platform owner.": "Virgülle ayırın. Boş bırakılırsa yönetici ortağa ve platform sahibine gider.",
+  "Watch the Official Gazette and e-mail legal changes": "Resmî Gazete'yi izle ve mevzuat değişikliklerini e-postayla gönder",
+  "New issues are read hourly from 05:00 to 17:00 UTC. Legal changes are e-mailed with a link to the official PDF.": "Yeni sayılar 05:00–17:00 UTC arasında saat başı okunur. Mevzuat değişiklikleri resmî PDF bağlantısıyla e-postalanır.",
+  "Check now": "Şimdi kontrol et",
+  "Site reachable": "Siteye erişiliyor",
+  "Site not reachable": "Siteye erişilemiyor",
+  "Not checked yet": "Henüz kontrol edilmedi",
+  "Issue": "Sayı",
+  "Legal changes": "Mevzuat değişiklikleri",
+  "E-mailed to": "E-posta gönderilenler",
+  "No legal changes": "Mevzuat değişikliği yok",
+  "Waiting to be read": "Okunmayı bekliyor",
+  "Could not be read": "Okunamadı",
+  "Try again": "Yeniden dene",
+  "No issues found yet.": "Henüz sayı bulunmadı.",
+
   // Audit
   "Every sign-in, decision, upload, publication, outreach e-mail and setting change.": "Her giriş, karar, yükleme, yayın, şirket e-postası ve ayar değişikliği.",
   Who: "Kim",
